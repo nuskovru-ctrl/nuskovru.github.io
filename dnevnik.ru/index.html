@@ -1,0 +1,1294 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Дневник Успеха</title>
+    <!-- ФАВИКОН (SVG inline) -->
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%2300733C'/%3E%3Ctext x='50' y='72' font-size='62' text-anchor='middle' fill='%2361D89F' font-family='Arial' font-weight='bold'%3E5%3C/text%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%2300733C'/%3E%3Ctext x='50' y='72' font-size='62' text-anchor='middle' fill='%2361D89F' font-family='Arial' font-weight='bold'%3E5%3C/text%3E%3C/svg%3E">
+    
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#00733C">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #F4FDF8;
+            --card: #FFFFFF;
+            --primary: #00733C;
+            --secondary: #00B25C;
+            --accent1: #36D88A;
+            --accent2: #61D89F;
+            --dark: #218555;
+            --shadow: 0 8px 24px rgba(0, 115, 60, 0.08);
+            --shadow-lg: 0 12px 32px rgba(0, 115, 60, 0.15);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+
+        body {
+            background-color: var(--bg);
+            color: var(--dark);
+            min-height: 100vh;
+            padding-bottom: 85px;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 20px;
+            text-align: center;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        header h1 { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.5px; }
+        header p { font-size: 0.85rem; opacity: 0.9; margin-top: 4px; }
+
+        .container { max-width: 800px; margin: 0 auto; padding: 20px; }
+
+        .tabs {
+            display: flex;
+            justify-content: space-around;
+            background: var(--card);
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            box-shadow: 0 -4px 20px rgba(0,0,0,0.05);
+            z-index: 100;
+            padding: 10px 0;
+            border-top: 1px solid var(--accent2);
+        }
+
+        .tab-btn {
+            background: none;
+            border: none;
+            color: var(--dark);
+            font-size: 0.7rem;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            transition: 0.3s;
+            opacity: 0.6;
+            flex: 1;
+        }
+
+        .tab-btn.active { color: var(--primary); opacity: 1; transform: translateY(-2px); }
+        .tab-btn svg { width: 22px; height: 22px; fill: currentColor; }
+
+        .section { display: none; animation: fadeIn 0.4s ease; }
+        .section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .card {
+            background: var(--card);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 16px;
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(97, 216, 159, 0.2);
+        }
+
+        .card h2 { font-size: 1.1rem; margin-bottom: 12px; color: var(--primary); display: flex; align-items: center; gap: 8px; }
+        
+        .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .stat-box {
+            background: linear-gradient(135deg, var(--accent2), var(--accent1));
+            padding: 15px;
+            border-radius: 16px;
+            text-align: center;
+            color: var(--primary);
+        }
+        .stat-box .val { font-size: 1.8rem; font-weight: 800; }
+        .stat-box .lbl { font-size: 0.8rem; font-weight: 500; }
+
+        /* Графики */
+        .chart-container {
+            background: var(--bg);
+            border-radius: 16px;
+            padding: 16px;
+            margin-top: 12px;
+        }
+        .chart-container canvas { width: 100%; height: 200px; display: block; }
+
+        /* Цели */
+        .goal-selector {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        .goal-btn {
+            background: var(--bg);
+            border: 2px solid var(--accent2);
+            color: var(--dark);
+            padding: 10px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+            text-align: center;
+        }
+        .goal-btn.active {
+            background: linear-gradient(135deg, var(--secondary), var(--primary));
+            color: white;
+            border-color: var(--primary);
+        }
+        .goal-btn small { display: block; font-size: 0.7rem; opacity: 0.8; margin-top: 2px; }
+
+        .goal-status {
+            padding: 16px;
+            border-radius: 14px;
+            margin-top: 12px;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+        .goal-status.achieved { background: linear-gradient(135deg, var(--accent1), var(--accent2)); color: var(--primary); }
+        .goal-status.possible { background: rgba(0, 178, 92, 0.1); color: var(--primary); border: 1px solid var(--accent2); }
+        .goal-status.impossible { background: #fff0f0; color: #c53030; border: 1px solid #feb2b2; }
+
+        .scenarios { margin-top: 12px; }
+        .scenario {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 14px;
+            background: var(--bg);
+            border-radius: 10px;
+            margin-bottom: 6px;
+            font-size: 0.85rem;
+        }
+        .scenario .result { font-weight: 700; color: var(--primary); }
+
+        /* Формы */
+        .form-group { margin-bottom: 14px; }
+        label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 6px; color: var(--primary); }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid var(--accent2);
+            border-radius: 12px;
+            font-size: 1rem;
+            background: var(--bg);
+            color: var(--dark);
+            transition: 0.3s;
+        }
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--secondary);
+            box-shadow: 0 0 0 4px rgba(0, 178, 92, 0.1);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, var(--secondary), var(--primary));
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: 0.3s;
+            box-shadow: 0 4px 12px rgba(0, 178, 92, 0.3);
+        }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0, 178, 92, 0.4); }
+        .btn:active { transform: translateY(0); }
+        .btn-sm { padding: 8px 14px; font-size: 0.85rem; width: auto; }
+        .btn-outline {
+            background: transparent;
+            color: var(--primary);
+            border: 2px solid var(--secondary);
+            box-shadow: none;
+        }
+
+        .share-btn {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            background: rgba(255,255,255,0.2);
+            border: 1px solid rgba(255,255,255,0.3);
+            color: white;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.3s;
+        }
+        .share-btn:hover { background: rgba(255,255,255,0.3); transform: scale(1.05); }
+
+        .list-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--accent2);
+        }
+        .list-item:last-child { border-bottom: none; }
+        
+        .grade-badge {
+            background: var(--accent1);
+            color: var(--primary);
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        .delete-btn {
+            background: none;
+            border: none;
+            color: #ff4d4f;
+            cursor: pointer;
+            font-size: 1.2rem;
+            padding: 5px;
+        }
+
+        .day-header {
+            font-weight: 700;
+            color: var(--primary);
+            margin: 16px 0 8px;
+            padding-left: 10px;
+            border-left: 4px solid var(--secondary);
+        }
+
+        /* Календарь */
+        .cal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+        .cal-nav {
+            background: var(--bg);
+            border: 1px solid var(--accent2);
+            color: var(--primary);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+        .cal-month { font-size: 1.1rem; font-weight: 700; color: var(--primary); }
+
+        .cal-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+        }
+        .cal-weekday {
+            text-align: center;
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: var(--dark);
+            opacity: 0.6;
+            padding: 6px 0;
+            text-transform: uppercase;
+        }
+        .cal-day {
+            aspect-ratio: 1;
+            background: var(--bg);
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: 0.2s;
+            position: relative;
+            border: 2px solid transparent;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+        .cal-day:hover { border-color: var(--accent1); transform: scale(1.05); }
+        .cal-day.today { background: var(--primary); color: white; }
+        .cal-day.other-month { opacity: 0.3; }
+        .cal-day.has-event { background: var(--accent2); color: var(--primary); }
+        .cal-day.has-event.today { background: var(--secondary); color: white; }
+        .cal-event-dot {
+            position: absolute;
+            bottom: 4px;
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: var(--primary);
+        }
+        .cal-day.today .cal-event-dot { background: white; }
+
+        .event-type-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            margin-right: 6px;
+        }
+        .type-exam { background: #fed7d7; color: #c53030; }
+        .type-lab { background: #fefcbf; color: #975a16; }
+        .type-essay { background: #e9d8fd; color: #6b46c1; }
+        .type-other { background: var(--accent2); color: var(--primary); }
+
+        /* Модалка */
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            animation: fadeIn 0.2s;
+        }
+        .modal.active { display: flex; }
+        .modal-content {
+            background: var(--card);
+            border-radius: 20px;
+            padding: 24px;
+            max-width: 400px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--dark);
+        }
+
+        .empty-state { text-align: center; padding: 30px; color: var(--dark); opacity: 0.6; }
+
+        .toast {
+            position: fixed;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--primary);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-weight: 600;
+            box-shadow: var(--shadow-lg);
+            z-index: 2000;
+            animation: toastIn 0.3s;
+        }
+        @keyframes toastIn { from { opacity: 0; transform: translate(-50%, 20px); } to { opacity: 1; transform: translate(-50%, 0); } }
+    </style>
+</head>
+<body>
+
+<header style="position: relative;">
+    <h1>🎓 Дневник Успеха</h1>
+    <p id="header-date">Путь к пятеркам</p>
+    <button class="share-btn" onclick="shareCard()" title="Поделиться сводкой">📤</button>
+</header>
+
+<div class="container">
+    <!-- Дашборд -->
+    <div id="dashboard" class="section active">
+        <div class="card">
+            <h2>📊 Твоя статистика</h2>
+            <div class="stat-grid">
+                <div class="stat-box">
+                    <div class="val" id="avg-grade">0.0</div>
+                    <div class="lbl">Средний балл</div>
+                </div>
+                <div class="stat-box">
+                    <div class="val" id="total-grades">0</div>
+                    <div class="lbl">Всего оценок</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>📈 Динамика среднего балла</h2>
+            <p style="font-size: 0.85rem; opacity: 0.7; margin-bottom: 8px;">Как менялся балл после каждой новой оценки</p>
+            <div class="chart-container">
+                <canvas id="avgChart"></canvas>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>🎯 Цель на четверть</h2>
+            <div class="goal-selector">
+                <button class="goal-btn" data-target="3.5" onclick="setGoal(3.5, this)">Без троек<small>≥ 3.5</small></button>
+                <button class="goal-btn" data-target="4.0" onclick="setGoal(4.0, this)">4 и 5<small>≥ 4.0</small></button>
+                <button class="goal-btn" data-target="4.5" onclick="setGoal(4.5, this)">Пятёрка<small>≥ 4.5</small></button>
+            </div>
+            <div id="goal-status" class="goal-status possible">Выбери цель выше 👆</div>
+            <div id="scenarios" class="scenarios"></div>
+        </div>
+    </div>
+
+    <!-- Оценки -->
+    <div id="grades" class="section">
+        <div class="card">
+            <h2>➕ Добавить предмет</h2>
+            <div class="form-group">
+                <input type="text" id="new-subject" placeholder="Название предмета (напр. Математика)">
+            </div>
+            <button class="btn" onclick="addSubject()">Добавить предмет</button>
+        </div>
+        <div id="subjects-list"></div>
+    </div>
+
+    <!-- Расписание -->
+    <div id="schedule" class="section">
+        <div class="card">
+            <h2>🗓 Добавить урок</h2>
+            <div class="form-group">
+                <select id="schedule-day">
+                    <option value="Понедельник">Понедельник</option>
+                    <option value="Вторник">Вторник</option>
+                    <option value="Среда">Среда</option>
+                    <option value="Четверг">Четверг</option>
+                    <option value="Пятница">Пятница</option>
+                    <option value="Суббота">Суббота</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <input type="text" id="schedule-subject" placeholder="Название урока">
+            </div>
+            <button class="btn" onclick="addScheduleItem()">Добавить в расписание</button>
+        </div>
+        <div id="schedule-list"></div>
+    </div>
+
+    <!-- Календарь событий -->
+    <div id="calendar" class="section">
+        <div class="card">
+            <h2>📅 Календарь событий</h2>
+            <div class="cal-header">
+                <button class="cal-nav" onclick="changeMonth(-1)">‹</button>
+                <div class="cal-month" id="cal-month-label"></div>
+                <button class="cal-nav" onclick="changeMonth(1)">›</button>
+            </div>
+            <div class="cal-grid" id="cal-grid"></div>
+        </div>
+        <div id="events-list"></div>
+    </div>
+
+    <!-- Напоминания -->
+    <div id="reminders" class="section">
+        <div class="card">
+            <h2>🔔 Новое напоминание</h2>
+            <div class="form-group">
+                <input type="text" id="reminder-text" placeholder="Что нужно сделать?">
+            </div>
+            <div class="form-group">
+                <input type="date" id="reminder-date">
+            </div>
+            <button class="btn" onclick="addReminder()">Добавить напоминание</button>
+        </div>
+        <div id="reminders-list"></div>
+    </div>
+</div>
+
+<!-- Модалка добавления события -->
+<div class="modal" id="eventModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2 style="color: var(--primary);">📌 Событие на <span id="modal-date"></span></h2>
+            <button class="modal-close" onclick="closeModal()">✕</button>
+        </div>
+        <div class="form-group">
+            <label>Тип события</label>
+            <select id="event-type">
+                <option value="exam">🔴 Контрольная / ВПР</option>
+                <option value="lab">🟡 Лабораторная</option>
+                <option value="essay">🟣 Сочинение / Изложение</option>
+                <option value="other">🟢 Другое</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Название</label>
+            <input type="text" id="event-title" placeholder="Напр. Контрольная по алгебре">
+        </div>
+        <button class="btn" onclick="saveEvent()">Сохранить событие</button>
+        <div id="modal-events-list" style="margin-top: 16px;"></div>
+    </div>
+</div>
+
+<!-- Навигация -->
+<nav class="tabs">
+    <button class="tab-btn active" onclick="switchTab('dashboard', this)">
+        <svg viewBox="0 0 24 24"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
+        Сводка
+    </button>
+    <button class="tab-btn" onclick="switchTab('grades', this)">
+        <svg viewBox="0 0 24 24"><path d="M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h5v8l-2.5-1.5L6 12V4z"/></svg>
+        Оценки
+    </button>
+    <button class="tab-btn" onclick="switchTab('schedule', this)">
+        <svg viewBox="0 0 24 24"><path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11z"/></svg>
+        Расписание
+    </button>
+    <button class="tab-btn" onclick="switchTab('calendar', this)">
+        <svg viewBox="0 0 24 24"><path d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 15H5V10h14v9zM5 8V6h14v2H5z"/></svg>
+        Календарь
+    </button>
+    <button class="tab-btn" onclick="switchTab('reminders', this)">
+        <svg viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.89 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>
+        Напом.
+    </button>
+</nav>
+
+<script>
+    // ==================== ДАННЫЕ ====================
+    let data = {
+        subjects: {},
+        goal: null,
+        schedule: [],
+        reminders: [],
+        events: []
+    };
+    let currentCalDate = new Date();
+    let selectedEventDate = null;
+
+    function loadData() {
+        const saved = localStorage.getItem('nikita_tracker_v2');
+        if (saved) {
+            data = JSON.parse(saved);
+            // Миграция старых данных
+            for (const subj in data.subjects) {
+                if (Array.isArray(data.subjects[subj])) {
+                    data.subjects[subj] = { grades: data.subjects[subj], history: [] };
+                }
+            }
+        }
+    }
+
+    function saveData() {
+        localStorage.setItem('nikita_tracker_v2', JSON.stringify(data));
+    }
+
+    // ==================== НАВИГАЦИЯ ====================
+    function switchTab(tabId, btn) {
+        document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
+        btn.classList.add('active');
+        renderAll();
+    }
+
+    function showToast(msg) {
+        const t = document.createElement('div');
+        t.className = 'toast';
+        t.textContent = msg;
+        document.body.appendChild(t);
+        setTimeout(() => t.remove(), 2500);
+    }
+
+    // ==================== ОЦЕНКИ ====================
+    function addSubject() {
+        const input = document.getElementById('new-subject');
+        const name = input.value.trim();
+        if (!name) return;
+        if (!data.subjects[name]) {
+            data.subjects[name] = { grades: [], history: [] };
+            saveData();
+            renderSubjects();
+            input.value = '';
+            showToast('Предмет добавлен');
+        } else {
+            alert('Такой предмет уже есть!');
+        }
+    }
+
+    function addGrade(subject, grade) {
+        grade = parseInt(grade);
+        if (grade >= 2 && grade <= 5) {
+            const subj = data.subjects[subject];
+            subj.grades.push(grade);
+            // Записываем историю общего среднего
+            const allGrades = getAllGrades();
+            allGrades.push(grade);
+            const newAvg = allGrades.reduce((a, b) => a + b, 0) / allGrades.length;
+            subj.history.push({
+                date: new Date().toISOString(),
+                avg: parseFloat(newAvg.toFixed(2)),
+                grade: grade
+            });
+            saveData();
+            renderAll();
+        }
+    }
+
+    function getAllGrades() {
+        let all = [];
+        for (const s of Object.values(data.subjects)) {
+            all = all.concat(s.grades);
+        }
+        return all;
+    }
+
+    function deleteSubject(name) {
+        if (confirm(`Удалить предмет "${name}" и все его оценки?`)) {
+            delete data.subjects[name];
+            saveData();
+            renderAll();
+        }
+    }
+
+    function renderSubjects() {
+        const container = document.getElementById('subjects-list');
+        container.innerHTML = '';
+        
+        if (Object.keys(data.subjects).length === 0) {
+            container.innerHTML = '<div class="card empty-state">Добавь свой первый предмет 📚</div>';
+            return;
+        }
+
+        for (const [subj, obj] of Object.entries(data.subjects)) {
+            const grades = obj.grades;
+            const avg = grades.length ? (grades.reduce((a, b) => a + b, 0) / grades.length).toFixed(2) : '0.00';
+            const gradesHtml = grades.map(g => `<span class="grade-badge">${g}</span>`).join(' ');
+            
+            container.innerHTML += `
+                <div class="card">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                        <h2 style="margin:0;">${subj}</h2>
+                        <button class="delete-btn" onclick="deleteSubject('${subj}')">✕</button>
+                    </div>
+                    <div style="margin-bottom: 12px; display:flex; gap:6px; flex-wrap:wrap;">
+                        ${gradesHtml || '<span style="opacity:0.5; font-size:0.9rem;">Пока нет оценок</span>'}
+                    </div>
+                    <div style="display:flex; gap:10px; align-items:center;">
+                        <input type="number" min="2" max="5" placeholder="Оценка" id="grade-${subj}" style="width: 80px; padding: 8px;">
+                        <button class="btn btn-sm" onclick="addGrade('${subj}', document.getElementById('grade-${subj}').value)">+</button>
+                        <span style="margin-left:auto; font-weight:700; color:var(--primary);">Ср: ${avg}</span>
+                    </div>
+                </div>
+            `;
+        }
+    }
+
+    // ==================== ДАШБОРД ====================
+    function renderDashboard() {
+        const allGrades = getAllGrades();
+        const total = allGrades.length;
+        const avg = total ? (allGrades.reduce((a, b) => a + b, 0) / total).toFixed(2) : '0.0';
+        
+        document.getElementById('total-grades').textContent = total;
+        document.getElementById('avg-grade').textContent = avg;
+
+        renderGoal();
+        renderChart();
+    }
+
+    // ==================== ЦЕЛИ ====================
+    function setGoal(target, btn) {
+        data.goal = target;
+        saveData();
+        document.querySelectorAll('.goal-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderGoal();
+    }
+
+    function renderGoal() {
+        const statusEl = document.getElementById('goal-status');
+        const scenariosEl = document.getElementById('scenarios');
+        scenariosEl.innerHTML = '';
+
+        // Восстанавливаем активную кнопку
+        if (data.goal) {
+            document.querySelectorAll('.goal-btn').forEach(b => {
+                if (parseFloat(b.dataset.target) === data.goal) b.classList.add('active');
+            });
+        }
+
+        const allGrades = getAllGrades();
+        const total = allGrades.length;
+        const sum = allGrades.reduce((a, b) => a + b, 0);
+
+        if (!data.goal) {
+            statusEl.className = 'goal-status possible';
+            statusEl.textContent = 'Выбери цель выше 👆';
+            return;
+        }
+
+        if (total === 0) {
+            statusEl.className = 'goal-status possible';
+            statusEl.innerHTML = `Пока нет оценок. Цель: <b>средний ≥ ${data.goal}</b>. Всё в твоих руках! 💪`;
+            return;
+        }
+
+        const currentAvg = sum / total;
+        const target = data.goal;
+
+        if (currentAvg >= target) {
+            statusEl.className = 'goal-status achieved';
+            statusEl.innerHTML = `🏆 <b>Цель достигнута!</b> Твой средний <b>${currentAvg.toFixed(2)}</b> ≥ ${target}. Так держать!`;
+            return;
+        }
+
+        // Сколько пятёрок нужно
+        const neededFives = Math.ceil((target * total - sum) / (5 - target));
+        
+        // Проверка выполнимости (разумный предел: 30 оценок)
+        const maxReasonable = 30;
+        if (neededFives > maxReasonable) {
+            statusEl.className = 'goal-status impossible';
+            statusEl.innerHTML = `⚠️ <b>Математически почти невозможно.</b> Нужно ${neededFives} пятёрок — это слишком много. Попробуй цель поменьше.`;
+            return;
+        }
+
+        statusEl.className = 'goal-status possible';
+        statusEl.innerHTML = `🎯 До цели (средний ≥ <b>${target}</b>) нужно получить ещё <b>${neededFives}</b> пятёрок(и).<br>Текущий балл: <b>${currentAvg.toFixed(2)}</b>`;
+
+        // Сценарии
+        const scenarios = [
+            { label: `${neededFives} пятёрок`, result: calcNewAvg(sum, total, [[5, neededFives]]) },
+            { label: `${neededFives + 1} пятёрок`, result: calcNewAvg(sum, total, [[5, neededFives + 1]]) },
+            { label: `${neededFives - 1 > 0 ? neededFives - 1 : 0} пятёрок + 1 четвёрка`, result: calcNewAvg(sum, total, [[5, Math.max(0, neededFives - 1)], [4, 1]]) },
+            { label: `${neededFives + 2} четвёрок`, result: calcNewAvg(sum, total, [[4, neededFives + 2]]) }
+        ];
+
+        scenariosEl.innerHTML = '<div style="font-size: 0.85rem; font-weight: 600; color: var(--primary); margin-bottom: 8px;">💡 Сценарии:</div>';
+        scenarios.forEach(s => {
+            const achieved = s.result >= target ? '✅' : '';
+            scenariosEl.innerHTML += `
+                <div class="scenario">
+                    <span>${s.label}</span>
+                    <span class="result">${s.result.toFixed(2)} ${achieved}</span>
+                </div>
+            `;
+        });
+    }
+
+    function calcNewAvg(sum, total, additions) {
+        let newSum = sum, newTotal = total;
+        for (const [grade, count] of additions) {
+            newSum += grade * count;
+            newTotal += count;
+        }
+        return newSum / newTotal;
+    }
+
+    // ==================== ГРАФИК ====================
+    function renderChart() {
+        const canvas = document.getElementById('avgChart');
+        const ctx = canvas.getContext('2d');
+        
+        // Собираем всю историю
+        let history = [];
+        for (const subj of Object.values(data.subjects)) {
+            history = history.concat(subj.history || []);
+        }
+        history.sort((a, b) => new Date(a.date) - new Date(b.date));
+        
+        // Берём последние 20 точек
+        history = history.slice(-20);
+
+        // Размеры canvas (учитываем DPR)
+        const dpr = window.devicePixelRatio || 1;
+        const rect = canvas.getBoundingClientRect();
+        canvas.width = rect.width * dpr;
+        canvas.height = 200 * dpr;
+        ctx.scale(dpr, dpr);
+        const W = rect.width, H = 200;
+
+        ctx.clearRect(0, 0, W, H);
+
+        if (history.length < 2) {
+            ctx.fillStyle = 'rgba(33, 133, 85, 0.4)';
+            ctx.font = '500 14px Inter';
+            ctx.textAlign = 'center';
+            ctx.fillText('Нужно минимум 2 оценки для графика', W / 2, H / 2);
+            return;
+        }
+
+        const padding = { top: 20, right: 20, bottom: 30, left: 35 };
+        const chartW = W - padding.left - padding.right;
+        const chartH = H - padding.top - padding.bottom;
+
+        // Оси Y: от 2 до 5
+        const minY = 2, maxY = 5;
+        const yScale = v => padding.top + chartH - ((v - minY) / (maxY - minY)) * chartH;
+        const xScale = i => padding.left + (i / (history.length - 1)) * chartW;
+
+        // Сетка
+        ctx.strokeStyle = 'rgba(97, 216, 159, 0.3)';
+        ctx.lineWidth = 1;
+        ctx.font = '500 10px Inter';
+        ctx.fillStyle = 'rgba(33, 133, 85, 0.6)';
+        ctx.textAlign = 'right';
+        for (let v = 2; v <= 5; v++) {
+            const y = yScale(v);
+            ctx.beginPath();
+            ctx.moveTo(padding.left, y);
+            ctx.lineTo(W - padding.right, y);
+            ctx.stroke();
+            ctx.fillText(v, padding.left - 6, y + 3);
+        }
+
+        // Линия с градиентом под ней
+        const grad = ctx.createLinearGradient(0, padding.top, 0, H - padding.bottom);
+        grad.addColorStop(0, 'rgba(0, 178, 92, 0.4)');
+        grad.addColorStop(1, 'rgba(0, 178, 92, 0)');
+
+        ctx.beginPath();
+        ctx.moveTo(xScale(0), yScale(history[0].avg));
+        for (let i = 1; i < history.length; i++) {
+            ctx.lineTo(xScale(i), yScale(history[i].avg));
+        }
+        // Замыкаем для заполнения
+        ctx.lineTo(xScale(history.length - 1), H - padding.bottom);
+        ctx.lineTo(xScale(0), H - padding.bottom);
+        ctx.closePath();
+        ctx.fillStyle = grad;
+        ctx.fill();
+
+        // Сама линия
+        ctx.beginPath();
+        ctx.moveTo(xScale(0), yScale(history[0].avg));
+        for (let i = 1; i < history.length; i++) {
+            ctx.lineTo(xScale(i), yScale(history[i].avg));
+        }
+        ctx.strokeStyle = '#00B25C';
+        ctx.lineWidth = 2.5;
+        ctx.lineJoin = 'round';
+        ctx.stroke();
+
+        // Точки
+        history.forEach((pt, i) => {
+            const x = xScale(i), y = yScale(pt.avg);
+            ctx.beginPath();
+            ctx.arc(x, y, 4, 0, Math.PI * 2);
+            ctx.fillStyle = pt.grade === 5 ? '#00733C' : pt.grade === 4 ? '#00B25C' : pt.grade === 3 ? '#FFB020' : '#FF6B6B';
+            ctx.fill();
+            ctx.strokeStyle = 'white';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+        });
+    }
+
+    // ==================== ЭКСПОРТ ====================
+    function shareCard() {
+        const allGrades = getAllGrades();
+        const total = allGrades.length;
+        const avg = total ? (allGrades.reduce((a, b) => a + b, 0) / total).toFixed(2) : '0.0';
+
+        const canvas = document.createElement('canvas');
+        const W = 1080, H = 1350;
+        canvas.width = W;
+        canvas.height = H;
+        const ctx = canvas.getContext('2d');
+
+        // Фон — градиент
+        const grad = ctx.createLinearGradient(0, 0, W, H);
+        grad.addColorStop(0, '#00733C');
+        grad.addColorStop(0.5, '#00B25C');
+        grad.addColorStop(1, '#36D88A');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, H);
+
+        // Декоративные круги
+        ctx.fillStyle = 'rgba(255,255,255,0.08)';
+        ctx.beginPath(); ctx.arc(W - 150, 150, 250, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(100, H - 200, 180, 0, Math.PI * 2); ctx.fill();
+
+        // Заголовок
+        ctx.fillStyle = 'white';
+        ctx.font = '800 64px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('🎓 Дневник Успеха', W / 2, 140);
+
+        ctx.font = '500 28px Inter, sans-serif';
+        ctx.fillStyle = 'rgba(255,255,255,0.85)';
+        const now = new Date();
+        ctx.fillText(now.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' }), W / 2, 190);
+
+        // Большая карточка со средним баллом
+        ctx.fillStyle = 'rgba(255,255,255,0.15)';
+        roundRect(ctx, 80, 240, W - 160, 320, 30);
+        ctx.fill();
+
+        ctx.fillStyle = 'white';
+        ctx.font = '500 32px Inter, sans-serif';
+        ctx.fillText('Мой средний балл', W / 2, 320);
+
+        ctx.font = '800 180px Inter, sans-serif';
+        ctx.fillText(avg, W / 2, 490);
+
+        ctx.font = '500 28px Inter, sans-serif';
+        ctx.fillStyle = 'rgba(255,255,255,0.9)';
+        ctx.fillText(`Всего оценок: ${total}`, W / 2, 540);
+
+        // Список предметов
+        const subjects = Object.entries(data.subjects);
+        if (subjects.length > 0) {
+            ctx.fillStyle = 'rgba(255,255,255,0.15)';
+            const listH = Math.min(subjects.length, 6) * 80 + 80;
+            roundRect(ctx, 80, 600, W - 160, listH, 30);
+            ctx.fill();
+
+            ctx.fillStyle = 'white';
+            ctx.font = '700 32px Inter, sans-serif';
+            ctx.textAlign = 'left';
+            ctx.fillText('📚 По предметам:', 130, 660);
+
+            ctx.font = '600 28px Inter, sans-serif';
+            subjects.slice(0, 6).forEach(([name, obj], i) => {
+                const y = 720 + i * 80;
+                const subjAvg = obj.grades.length ? (obj.grades.reduce((a, b) => a + b, 0) / obj.grades.length).toFixed(2) : '—';
+                ctx.fillStyle = 'white';
+                ctx.textAlign = 'left';
+                ctx.fillText(name, 130, y);
+                ctx.textAlign = 'right';
+                ctx.font = '800 32px Inter, sans-serif';
+                ctx.fillText(subjAvg, W - 130, y);
+                ctx.font = '600 28px Inter, sans-serif';
+            });
+        }
+
+        // Цель
+        if (data.goal) {
+            const goalY = subjects.length > 0 ? 600 + Math.min(subjects.length, 6) * 80 + 140 : 640;
+            ctx.fillStyle = 'rgba(255,255,255,0.15)';
+            roundRect(ctx, 80, goalY, W - 160, 120, 30);
+            ctx.fill();
+
+            ctx.fillStyle = 'white';
+            ctx.font = '700 30px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            const goalName = data.goal === 3.5 ? '🎯 Цель: Без троек' : data.goal === 4.0 ? '🎯 Цель: Только 4 и 5' : '🎯 Цель: Твёрдая пятёрка';
+            ctx.fillText(goalName, W / 2, goalY + 55);
+            ctx.font = '500 24px Inter, sans-serif';
+            ctx.fillStyle = 'rgba(255,255,255,0.9)';
+            const achieved = total > 0 && (allGrades.reduce((a, b) => a + b, 0) / total) >= data.goal;
+            ctx.fillText(achieved ? '✅ Цель достигнута!' : '🔥 В процессе', W / 2, goalY + 95);
+        }
+
+        // Подпись
+        ctx.fillStyle = 'rgba(255,255,255,0.7)';
+        ctx.font = '500 24px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Создано в Дневнике Успеха 🌿', W / 2, H - 60);
+
+        // Скачивание
+        canvas.toBlob(blob => {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `my-success-${now.toISOString().slice(0, 10)}.png`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('📤 Сводка сохранена!');
+        });
+    }
+
+    function roundRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + w - r, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+    }
+
+    // ==================== РАСПИСАНИЕ ====================
+    function addScheduleItem() {
+        const day = document.getElementById('schedule-day').value;
+        const subj = document.getElementById('schedule-subject').value.trim();
+        if (!subj) return;
+        data.schedule.push({ day, subject: subj });
+        saveData();
+        renderSchedule();
+        document.getElementById('schedule-subject').value = '';
+    }
+
+    function deleteScheduleItem(index) {
+        data.schedule.splice(index, 1);
+        saveData();
+        renderSchedule();
+    }
+
+    function renderSchedule() {
+        const container = document.getElementById('schedule-list');
+        container.innerHTML = '';
+        if (data.schedule.length === 0) {
+            container.innerHTML = '<div class="card empty-state">Расписание пустое 🗓</div>';
+            return;
+        }
+        const days = ["Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота"];
+        days.forEach(day => {
+            const dayItems = [];
+            data.schedule.forEach((item, idx) => {
+                if (item.day === day) dayItems.push({ ...item, _idx: idx });
+            });
+            if (dayItems.length > 0) {
+                container.innerHTML += `<div class="day-header">${day}</div>`;
+                dayItems.forEach(item => {
+                    container.innerHTML += `
+                        <div class="card" style="padding: 12px 20px; margin-bottom: 8px;">
+                            <div style="display:flex; justify-content:space-between; align-items:center;">
+                                <span>${item.subject}</span>
+                                <button class="delete-btn" onclick="deleteScheduleItem(${item._idx})">✕</button>
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+        });
+    }
+
+    // ==================== КАЛЕНДАРЬ ====================
+    function changeMonth(delta) {
+        currentCalDate.setMonth(currentCalDate.getMonth() + delta);
+        renderCalendar();
+    }
+
+    function renderCalendar() {
+        const grid = document.getElementById('cal-grid');
+        const label = document.getElementById('cal-month-label');
+        const year = currentCalDate.getFullYear();
+        const month = currentCalDate.getMonth();
+        
+        const monthNames = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь',
+                            'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
+        label.textContent = `${monthNames[month]} ${year}`;
+
+        const firstDay = new Date(year, month, 1);
+        const lastDay = new Date(year, month + 1, 0);
+        // Пн=0, Вс=6
+        let startWeekday = firstDay.getDay() - 1;
+        if (startWeekday < 0) startWeekday = 6;
+
+        const today = new Date();
+        const todayStr = `${today.getFullYear()}-${today.getMonth()}-${today.getDate()}`;
+
+        let html = '';
+        ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'].forEach(d => {
+            html += `<div class="cal-weekday">${d}</div>`;
+        });
+
+        // Пустые ячейки до начала месяца
+        for (let i = 0; i < startWeekday; i++) {
+            html += `<div class="cal-day other-month"></div>`;
+        }
+
+        for (let d = 1; d <= lastDay.getDate(); d++) {
+            const dateStr = `${year}-${month}-${d}`;
+            const dayEvents = data.events.filter(e => e.date === dateStr);
+            const isToday = dateStr === todayStr;
+            const hasEvent = dayEvents.length > 0;
+            
+            let dots = '';
+            if (hasEvent) {
+                dots = '<div class="cal-event-dot"></div>';
+            }
+
+            html += `
+                <div class="cal-day ${isToday ? 'today' : ''} ${hasEvent ? 'has-event' : ''}" 
+                     onclick="openEventModal(${year}, ${month}, ${d})">
+                    ${d}
+                    ${dots}
+                </div>
+            `;
+        }
+
+        grid.innerHTML = html;
+        renderEventsList();
+    }
+
+    function openEventModal(year, month, day) {
+        selectedEventDate = `${year}-${month}-${day}`;
+        const date = new Date(year, month, day);
+        document.getElementById('modal-date').textContent = date.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
+        
+        // Список событий на этот день
+        const dayEvents = data.events.filter(e => e.date === selectedEventDate);
+        const listEl = document.getElementById('modal-events-list');
+        if (dayEvents.length === 0) {
+            listEl.innerHTML = '<div style="text-align:center; opacity:0.6; font-size:0.9rem; padding:10px;">Событий пока нет</div>';
+        } else {
+            listEl.innerHTML = '<div style="font-size:0.85rem; font-weight:600; color:var(--primary); margin-bottom:8px;">Уже добавлено:</div>' +
+                dayEvents.map((e, idx) => {
+                    const realIdx = data.events.indexOf(e);
+                    const typeLabel = { exam: 'Контрольная', lab: 'Лабораторная', essay: 'Сочинение', other: 'Другое' }[e.type];
+                    return `
+                        <div style="display:flex; justify-content:space-between; align-items:center; padding:8px; background:var(--bg); border-radius:8px; margin-bottom:6px;">
+                            <div>
+                                <span class="event-type-badge type-${e.type}">${typeLabel}</span>
+                                <span style="font-size:0.9rem;">${e.title}</span>
+                            </div>
+                            <button class="delete-btn" onclick="deleteEvent(${realIdx})">✕</button>
+                        </div>
+                    `;
+                }).join('');
+        }
+
+        document.getElementById('eventModal').classList.add('active');
+    }
+
+    function closeModal() {
+        document.getElementById('eventModal').classList.remove('active');
+        document.getElementById('event-title').value = '';
+    }
+
+    function saveEvent() {
+        const type = document.getElementById('event-type').value;
+        const title = document.getElementById('event-title').value.trim();
+        if (!title) { alert('Введи название события'); return; }
+        
+        data.events.push({ date: selectedEventDate, type, title });
+        saveData();
+        document.getElementById('event-title').value = '';
+        openEventModal(...selectedEventDate.split('-').map(Number)); // обновить модалку
+        renderCalendar();
+        showToast('Событие добавлено');
+    }
+
+    function deleteEvent(idx) {
+        data.events.splice(idx, 1);
+        saveData();
+        const [y, m, d] = selectedEventDate.split('-').map(Number);
+        openEventModal(y, m, d);
+        renderCalendar();
+    }
+
+    function renderEventsList() {
+        const container = document.getElementById('events-list');
+        const year = currentCalDate.getFullYear();
+        const month = currentCalDate.getMonth();
+        
+        const monthEvents = data.events.filter(e => {
+            const [y, m] = e.date.split('-').map(Number);
+            return y === year && m === month;
+        }).sort((a, b) => a.date.localeCompare(b.date));
+
+        if (monthEvents.length === 0) {
+            container.innerHTML = '<div class="card empty-state">В этом месяце событий нет 📅</div>';
+            return;
+        }
+
+        const typeLabel = { exam: 'Контрольная', lab: 'Лабораторная', essay: 'Сочинение', other: 'Другое' };
+        container.innerHTML = '<div class="card"><h2>📌 События месяца</h2>' +
+            monthEvents.map(e => {
+                const [y, m, d] = e.date.split('-').map(Number);
+                const dateStr = new Date(y, m, d).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' });
+                return `
+                    <div style="padding: 10px 0; border-bottom: 1px solid var(--accent2); display:flex; justify-content:space-between; align-items:center;">
+                        <div>
+                            <span class="event-type-badge type-${e.type}">${typeLabel[e.type]}</span>
+                            <span style="font-weight:600;">${e.title}</span>
+                            <div style="font-size:0.8rem; color:var(--secondary); margin-top:4px;">📅 ${dateStr}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('') + '</div>';
+    }
+
+    // ==================== НАПОМИНАНИЯ ====================
+    function addReminder() {
+        const text = document.getElementById('reminder-text').value.trim();
+        const date = document.getElementById('reminder-date').value;
+        if (!text || !date) return;
+        data.reminders.push({ text, date });
+        data.reminders.sort((a, b) => new Date(a.date) - new Date(b.date));
+        saveData();
+        renderReminders();
+        document.getElementById('reminder-text').value = '';
+        document.getElementById('reminder-date').value = '';
+        showToast('Напоминание добавлено');
+    }
+
+    function deleteReminder(index) {
+        data.reminders.splice(index, 1);
+        saveData();
+        renderReminders();
+    }
+
+    function renderReminders() {
+        const container = document.getElementById('reminders-list');
+        container.innerHTML = '';
+        if (data.reminders.length === 0) {
+            container.innerHTML = '<div class="card empty-state">Нет активных напоминаний 🔔</div>';
+            return;
+        }
+        data.reminders.forEach((rem, idx) => {
+            const dateObj = new Date(rem.date);
+            const formattedDate = dateObj.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
+            container.innerHTML += `
+                <div class="card" style="padding: 15px 20px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <div>
+                            <div style="font-weight:600; color:var(--primary);">${rem.text}</div>
+                            <div style="font-size:0.85rem; color:var(--secondary); margin-top:4px;">📅 ${formattedDate}</div>
+                        </div>
+                        <button class="delete-btn" onclick="deleteReminder(${idx})">✕</button>
+                    </div>
+                </div>
+            `;
+        });
+    }
+
+    // ==================== ГЛОБАЛЬНЫЙ РЕНДЕР ====================
+    function renderAll() {
+        renderDashboard();
+        renderSubjects();
+        renderSchedule();
+        renderCalendar();
+        renderReminders();
+    }
+
+    // ==================== ИНИЦИАЛИЗАЦИЯ ====================
+    loadData();
+    renderAll();
+
+    const now = new Date();
+    const options = { weekday: 'long', day: 'numeric', month: 'long' };
+    document.getElementById('header-date').textContent = now.toLocaleDateString('ru-RU', options);
+
+    // Перерисовка графика при ресайзе
+    window.addEventListener('resize', () => {
+        if (document.getElementById('dashboard').classList.contains('active')) {
+            renderChart();
+        }
+    });
+
+    // Клик вне модалки — закрыть
+    document.getElementById('eventModal').addEventListener('click', (e) => {
+        if (e.target.id === 'eventModal') closeModal();
+    });
+
+    // PWA
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('/sw.js')
+                .then(reg => console.log('SW registered'))
+                .catch(err => console.log('SW failed', err));
+        });
+    }
+</script>
+</body>
+</html>
